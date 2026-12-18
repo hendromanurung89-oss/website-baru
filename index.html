@@ -2,207 +2,120 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#111a20"><meta name="description" content="Kantor AI Technology 3D berdasarkan referensi arsitektur.">
+<meta name="theme-color" content="#101923"><meta name="description" content="Kantor AI Technology 3D interaktif.">
 <title>AI Technology — Kantor 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182027;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.brand{position:fixed;z-index:2;top:14px;left:14px;padding:11px 14px;border:1px solid #ffffff30;border-radius:14px;background:#111a20d9;backdrop-filter:blur(12px);pointer-events:none}.brand b{display:block;font-size:12px;letter-spacing:.16em}.brand span{display:block;margin-top:3px;color:#c1cbd1;font-size:10px;letter-spacing:.08em}.actions{position:fixed;z-index:3;right:14px;top:14px;display:flex;gap:8px}.actions button{border:1px solid #ffffff40;background:#111a20e8;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:600}.actions button:disabled{opacity:.55}.status{position:fixed;z-index:5;left:50%;top:68px;transform:translateX(-50%);padding:9px 14px;border-radius:12px;background:#111a20ed;border:1px solid #ffffff35;color:#fff;font-size:12px;display:none;max-width:90vw;text-align:center}.hint{position:fixed;z-index:2;bottom:13px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;border:1px solid #ffffff30;background:#111a20d9;color:#e4e9eb;font-size:11px;white-space:nowrap;pointer-events:none}.loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#182027;color:#f4f5f5;font-size:14px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111923;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.hud{position:fixed;z-index:3;left:16px;top:14px;padding:11px 15px;border:1px solid #ffffff28;border-radius:14px;background:#101923c9;backdrop-filter:blur(12px);pointer-events:none}.hud b{display:block;letter-spacing:.14em;font-size:12px}.hud span{display:block;color:#b9c7d3;font-size:11px;margin-top:3px}.tools{position:fixed;z-index:4;right:14px;top:14px;display:flex;gap:8px}.tools button{border:1px solid #ffffff35;background:#101923df;color:white;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:600}.hint{position:fixed;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#101923c9;border:1px solid #ffffff28;border-radius:20px;padding:8px 13px;color:#dbe4eb;font-size:11px;pointer-events:none}.loading{position:fixed;inset:0;display:grid;place-items:center;background:#111923;z-index:10;color:#dce8ef;font-size:14px}#error{display:none}
 </style>
 </head>
 <body>
-<div id="scene"></div>
-<div class="brand"><b>AI TECHNOLOGY</b><span>3D ARCHITECTURAL MODEL</span></div>
-<div class="actions"><button id="home">Tampilan awal</button><button id="export8k">Ekspor gambar 8K</button></div>
-<div class="status" id="status"></div><div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
-<div class="loading" id="loading">Memuat model kantor 3D…</div>
+<div id="view"></div>
+<div class="hud"><b>AI TECHNOLOGY</b><span>3D OFFICE • INTERACTIVE VIEW</span></div>
+<div class="tools"><button id="home">Tampilan awal</button><button id="export8k">Ekspor gambar 8K</button></div>
+<div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
+<div class="loading" id="loading">Menyiapkan kantor 3D…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const host=document.querySelector('#scene'),loading=document.querySelector('#loading');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x737b7c);scene.fog=new THREE.Fog(0x737b7c,70,145);
-const camera=new THREE.PerspectiveCamera(33,innerWidth/innerHeight,.1,240);
-const startPos=new THREE.Vector3(39,43,52);camera.position.copy(startPos);
+const host=document.querySelector('#view'),loading=document.querySelector('#loading');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x85858a);scene.fog=new THREE.Fog(0x85858a,48,100);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,180);
+const initial={p:new THREE.Vector3(27,29,34),t:new THREE.Vector3(0,0,0)};
+camera.position.copy(initial.p);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio*2,3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.setClearColor(0x737b7c,1);host.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,1);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=20;controls.maxDistance=105;controls.maxPolarAngle=Math.PI*.485;
-scene.add(new THREE.HemisphereLight(0xe8f1ff,0x68635a,2.05));
-const sun=new THREE.DirectionalLight(0xfff1d9,3.5);sun.position.set(-28,42,26);sun.castShadow=true;sun.shadow.mapSize.set(8192,8192);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00012;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
-const mat=(color,roughness=.65,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
-const M={asphalt:mat(0x62696b,.96),paving:mat(0xaaa9a2,.9),tile:mat(0xd7d4cc,.75),tile2:mat(0xbcbab3,.8),wall:mat(0xe3e0d7,.8),wallDark:mat(0x303a3f,.55),frame:mat(0x202b31,.38,.72),steel:mat(0x64747a,.35,.7),glass:mat(0xa8d5e3,.18,.22,{transparent:true,opacity:.31,side:THREE.DoubleSide}),wood:mat(0x956c45,.52),woodLight:mat(0xb48a5c,.5),black:mat(0x22282b,.55),chair:mat(0x303638,.62),white:mat(0xf2f0e9,.38),blue:mat(0x1b9eea,.24,.35,{emissive:0x0875bd,emissiveIntensity:1.5}),gold:mat(0xd5ae5b,.25,.72,{emissive:0x8e6421,emissiveIntensity:.45}),leaf:mat(0x315c31,.85),leaf2:mat(0x557b3b,.82),water:mat(0x43b7d4,.15,.3,{transparent:true,opacity:.85}),screen:mat(0x142b42,.22,.2,{emissive:0x12365b,emissiveIntensity:.9})};
-function box(p,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o}
-function cylinder(p,x,y,z,rt,rb,h,m,n=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
-function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
-function line(p,x1,y1,z1,x2,y2,z2,r,m){const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),v=b.clone().sub(a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());p.add(o);return o}
-function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,.34*s,0,.34*s,.24*s,.62*s,M.white);cylinder(g,0,.68*s,0,.045*s,.055*s,.7*s,M.wood);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,rad=.24*s;const leaf= new THREE.Mesh(new THREE.SphereGeometry(.16*s,10,7),i%2?M.leaf:M.leaf2);leaf.scale.set(.65,2.5,.7);leaf.position.set(Math.cos(a)*rad,1.02*s,Math.sin(a)*rad);leaf.rotation.z=Math.cos(a)*-.45;leaf.rotation.x=Math.sin(a)*.45;g.add(leaf)}sphere(g,0,1.55*s,0,.22*s,M.leaf);return g}
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,1.1*s,0,.18*s,.25*s,2.2*s,mat(0x61442e));for(let i=0;i<5;i++){const a=i*2.4;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9*s,1),i%2?M.leaf:M.leaf2);crown.position.set(Math.cos(a)*.32*s,(2.35+(i%3)*.38)*s,Math.sin(a)*.32*s);crown.scale.set(1,.9,1);crown.castShadow=true;g.add(crown)}return g}
-function desk(x,z,w=1.5,d=.78){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.82,0,w,.13,d,M.wood);for(const dx of [-w*.42,w*.42])for(const dz of [-d*.38,d*.38])box(g,dx,.41,dz,.065,.8,.065,M.frame);box(g,0,1.13,-d*.25,.54,.36,.07,M.black);box(g,0,1.14,-d*.205,.47,.28,.018,M.screen,false);box(g,0,.98,-d*.2,.08,.13,.08,M.steel);box(g,0,.91,d*.2,.4,.035,.2,M.black);chair(g,0,d*.75,Math.PI);return g}
-function chair(p,x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;p.add(g);box(g,0,.53,0,.58,.14,.56,M.chair);box(g,0,.91,-.22,.58,.72,.12,M.chair);for(const dx of [-.22,.22])for(const dz of [-.2,.2])box(g,dx,.25,dz,.05,.48,.05,M.steel);return g}
-function table(x,z,w,d,count=6){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.88,0,w,.16,d,M.woodLight);for(const dx of [-w*.38,w*.38])for(const dz of [-d*.3,d*.3])box(g,dx,.43,dz,.1,.86,.1,M.frame);for(let i=0;i<count;i++){const xx=-w*.4+i*w*.8/(count-1);chair(g,xx,d*.83,Math.PI);chair(g,xx,-d*.83,0)}return g}
-function sofa(x,z,w=2.7){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.43,0,w,.48,1.05,M.wallDark);box(g,0,.88,-.43,w,.72,.2,M.wallDark);for(const s of [-1,1])box(g,s*(w/2-.12),.68,0,.24,.7,1.02,M.wallDark)}
-function wall(x,z,w,d,h=2.55,glass=false){box(scene,x,h/2,z,w,h,d,glass?M.glass:M.wall);if(glass){box(scene,x,h,z,w,.07,d,M.frame);if(w>1){for(let xx=x-w/2+.15;xx<x+w/2;xx+=1.5)box(scene,xx,h/2,z,.055,h,.08,M.frame,false)}}}
-function ring(x,z,r,t,y,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,96),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-// Site and approach
-box(scene,0,-.5,0,190,.7,190,M.asphalt);
-box(scene,0,-.12,0,54,.22,36,M.paving);
-for(let x=-26;x<=26;x+=2)box(scene,x,.002,0,.012,.008,35,M.tile2,false);
-for(let z=-17;z<=17;z+=2)box(scene,0,.003,z,53,.008,.012,M.tile2,false);
-// Building base and polished floor
-box(scene,0,.18,-1,49,.48,30,M.wallDark);
-box(scene,0,.47,-1,47.8,.18,29,M.tile);
-for(let x=-23;x<=23;x+=2)box(scene,x,.57,-1,.012,.012,28.8,M.tile2,false);
-for(let z=-15;z<=13;z+=2)box(scene,0,.575,z,47.8,.012,.012,M.tile2,false);
-// Exterior dark plinth, facade frame and roofless cutaway parapet
-box(scene,0,.62,-15.3,49,.45,.55,M.wallDark);box(scene,0,.62,13.3,49,.45,.55,M.wallDark);
-box(scene,-24.2,.62,-1,.55,.45,29,M.wallDark);box(scene,24.2,.62,-1,.55,.45,29,M.wallDark);
-box(scene,0,3.05,-15.2,49,.24,.35,M.frame);box(scene,0,3.05,13.2,49,.24,.35,M.frame);
-box(scene,-24,3.05,-1,.35,.24,29,M.frame);box(scene,24,3.05,-1,.35,.24,29,M.frame);
-// Continuous glass curtain wall facade with dark mullions
-for(const z of [-14.6,12.6]){for(let x=-22.5;x<=22.5;x+=2.4){box(scene,x,1.85,z,.07,2.45,.12,M.frame,false);box(scene,x,1.8,z,.04,2.05,.08,M.blue,false)}box(scene,0,2.95,z,48,.16,.3,M.frame)}
-for(const x of [-23.4,23.4]){for(let z=-13.5;z<=11.5;z+=2.4)box(scene,x,1.85,z,.12,2.45,.07,M.frame,false)}
-// Room zoning: open work areas on both wings and enclosed meeting rooms
-wall(-16,-7.6,.18,14.2,2.55,true);wall(16,-7.6,.18,14.2,2.55,true);
-wall(-16,1.2,14.8,.16,2.45,true);wall(16,1.2,14.8,.16,2.45,true);
-wall(-8,-12.1,.16,5.6,2.45,true);wall(8,-12.1,.16,5.6,2.45,true);
-wall(-8,-2.5,.16,5.2,2.45,true);wall(8,-2.5,.16,5.2,2.45,true);
-// rear executive rooms and conference hall
-wall(-12,-10.5,7.8,.14,2.5,true);wall(12,-10.5,7.8,.14,2.5,true);
-table(0,-11.8,6.5,2.05,8);
-box(scene,0,2.25,-14.2,4.8,1.45,.12,M.screen);box(scene,0,2.25,-14.1,4.5,1.18,.025,M.blue,false);
-for(const x of [-19,19]){desk(x,-11.9,1.7,.85);desk(x+ (x<0?2:-2),-11.9,1.7,.85);plant(x,-9.2,.75)}
-// Workstations, desk clusters in left and right wings
-for(const side of [-1,1]){
- for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=side*(9.1+col*2.0),z=-5.6+row*2.15;desk(x,z,1.35,.76)}
- for(let row=0;row<2;row++)for(let col=0;col<3;col++){const x=side*(9.2+col*2.15),z=4.2+row*2.0;desk(x,z,1.45,.78)}
-}
-// Front corner collaboration rooms and small tables
-for(const side of [-1,1]){const x=side*18.8;table(x,8.3,4.6,1.7,5);table(x,3.8,3.4,1.3,4);sofa(side*18.3,-1.5,2.6)}
-// Exact room rhythm from the supplied aerial reference: compact perimeter offices,
-// enclosed rooms at the rear, two large desk bays, glass meeting rooms at the front.
-function partitionX(x,z1,z2,doorAt=null,material=M.wallDark,h=2.65){
-  if(doorAt===null){box(scene,x,h/2,(z1+z2)/2,.2,h,z2-z1,material);return}
-  const gap=1.25, a=doorAt-gap/2, b=doorAt+gap/2;
-  if(a>z1)box(scene,x,h/2,(z1+a)/2,.2,h,a-z1,material);
-  if(z2>b)box(scene,x,h/2,(b+z2)/2,.2,h,z2-b,material);
-  box(scene,x,h-.12,doorAt,.2,.24,gap,material);
-}
-function partitionZ(z,x1,x2,doorAt=null,material=M.wallDark,h=2.65){
-  if(doorAt===null){box(scene,(x1+x2)/2,h/2,z,x2-x1,h,.2,material);return}
-  const gap=1.3,a=doorAt-gap/2,b=doorAt+gap/2;
-  if(a>x1)box(scene,(x1+a)/2,h/2,z,a-x1,h,.2,material);
-  if(x2>b)box(scene,(b+x2)/2,h/2,z,x2-b,h,.2,material);
-  box(scene,doorAt,h-.12,z,.24,.24,.2,material);
-}
-function officeRoom(cx,cz,w,d,kind='desk'){
-  // low interior walls and a clear doorway facing the central corridor
-  const front=cz+d/2, back=cz-d/2;
-  box(scene,cx,1.28,back,w,2.55,.18,M.wall);
-  partitionX(cx-w/2,back,front,cz,M.wallDark,2.55);
-  partitionX(cx+w/2,back,front,cz,M.wallDark,2.55);
-  if(kind==='meeting') table(cx,cz,w*.62,d*.42,6);
-  else {desk(cx-w*.2,cz-.35,1.35,.72);desk(cx+w*.2,cz-.35,1.35,.72);plant(cx-w*.38,cz+.55,.52)}
-}
- // Rear row: executive offices, server/tech rooms, and central boardroom
-partitionZ(-8.95,-22.8,-5.2,null,M.wallDark,2.55);
-partitionZ(-8.95,5.2,22.8,null,M.wallDark,2.55);
-partitionX(-20.2,-14.7,-8.95,-11.5,M.wallDark,2.55);
-partitionX(-12.8,-14.7,-8.95,-11.5,M.wallDark,2.55);
-partitionX(12.8,-14.7,-8.95, -11.5,M.wallDark,2.55);
-partitionX(20.2,-14.7,-8.95,-11.5,M.wallDark,2.55);
-partitionZ(-14.55,-22.8,-12.8,-17.5,M.wallDark,2.55);
-partitionZ(-14.55,12.8,22.8,17.5,M.wallDark,2.55);
-officeRoom(-16.5,-11.5,5.6,5.2,'desk');
-officeRoom(16.5,-11.5,5.6,5.2,'desk');
- // Front side rooms and glass meeting spaces, with doors opening toward the atrium
-partitionZ(6.65,-22.8,-5.1,-16.2,M.wallDark,2.55);
-partitionZ(6.65,5.1,22.8,16.2,M.wallDark,2.55);
-partitionX(-13.7,6.65,12.7,9.2,M.wallDark,2.55);
-partitionX(13.7,6.65,12.7,9.2,M.wallDark,2.55);
-partitionZ(12.55,-22.8,-13.7,-18.2,M.wallDark,2.55);
-partitionZ(12.55,13.7,22.8,18.2,M.wallDark,2.55);
-table(-18.1,9.2,3.5,1.45,4); table(18.1,9.2,3.5,1.45,4);
-sofa(-18.1,7.8,2.1); sofa(18.1,7.8,2.1);
- // Interior glass partitions framing the central lobby, matching the reference's long sightlines
-for(const x of [-7.1,7.1]){
-  box(scene,x,1.25,-5.6,.12,2.5,5.2,M.glass);
-  box(scene,x,1.25,5.2,.12,2.5,2.8,M.glass);
-}
- // Add the long communal desk banks visible in both wings
-for(const side of [-1,1]){
-  for(let r=0;r<2;r++){
-    const z=-3.9+r*2.25;
-    for(let c=0;c<3;c++){
-      const x=side*(9.0+c*2.15);
-      desk(x,z,1.45,.78);
-    }
-  }
-  for(let r=0;r<2;r++){
-    const z=8.0+r*1.9;
-    desk(side*10.0,z,1.35,.72);
-    desk(side*12.0,z,1.35,.72);
-  }
-}
-
-// central open atrium, circular island, water garden and glowing ring
-cylinder(scene,0,.68,0,5.25,5.25,.22,M.tile2,64);
-cylinder(scene,0,.82,0,3.65,3.65,.12,M.wallDark,64);
-cylinder(scene,0,.91,0,2.85,2.85,.1,M.tile,64);
-cylinder(scene,0,1.03,0,1.85,1.85,.22,M.leaf,48);
-for(let i=0;i<12;i++){const a=i*Math.PI/6;plant(Math.cos(a)*2.25,Math.sin(a)*2.25,.48)}
-ring(0,0,2.55,.09,2.05,M.gold);ring(0,0,2.1,.045,2.28,M.gold);ring(0,0,1.65,.035,2.48,M.gold);
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*6.2,z=Math.sin(a)*6.2;sofa(x,z,1.7)}
-// reception / entrance axis
-box(scene,0,.8,10.8,8.2,.18,1.4,M.white);box(scene,0,1.25,10.35,7.8,.75,.65,M.wallDark);box(scene,0,1.68,10.35,7.3,.1,.6,M.white);
-box(scene,0,2.15,12.95,8,.16,.32,M.frame);
-for(const x of [-3.8,3.8])box(scene,x,1.8,13.02,.14,2.5,.18,M.blue,false);
-box(scene,0,1.75,13.15,4.6,2.5,.12,M.glass);
-for(const x of [-.12,.12])box(scene,x,1.7,13.06,.07,2.15,.08,M.steel);
-// Front exterior steps
-for(let i=0;i<4;i++)box(scene,0,.12-i*.19,14.4+i*.78,12+i*.8,.28,.82,M.wallDark);
-box(scene,0,-.55,17.8,16,.3,.8,M.paving);
-// Rectangular reflecting pool with fountains
-box(scene,0,-.02,21.4,19,.38,4.8,M.wallDark);box(scene,0,.19,21.4,18.2,.12,4.1,M.water);
-for(let x=-7;x<=7;x+=2){cylinder(scene,x,.8,21.4,.1,.13,1.15,M.steel,12);const jet=new THREE.Mesh(new THREE.ConeGeometry(.11,1.1,12),new THREE.MeshBasicMaterial({color:0xb9f5ff,transparent:true,opacity:.8}));jet.position.set(x,1.45,21.4);scene.add(jet);sphere(scene,x,2.02,21.4,.13,M.water)}
-// Parking bays and cars, both sides of fountain/entrance
-for(const side of [-1,1]){for(let i=0;i<4;i++){const x=side*(13.5+i*2.35);box(scene,x,.02,20.8,2.05,.025,5.3,M.tile2,false);box(scene,x-1.03,.04,20.8,.035,.04,5.5,M.white,false);box(scene,x+1.03,.04,20.8,.035,.04,5.5,M.white,false);
- const car=new THREE.Group();car.position.set(x,.1,20.6+(i%2)*.35);scene.add(car);const body=mat([0x172127,0xe6e8e8,0x333e47,0x9ca6aa][i],.32,.35);box(car,0,.48,0,1.75,.55,3.5,body);box(car,0,.91,-.15,1.48,.52,1.85,M.glass);for(const wx of [-.92,.92])for(const wz of [-1.1,1.1]){cylinder(car,wx,.28,wz,.28,.28,.16,M.black,16);}}
-}
-// Landscaping beds and palm-like trees along front and rear
-for(const x of [-22,-18,-14,-10,-6,6,10,14,18,22]){box(scene,x,.18,15.1,2.6,.36,1.15,M.leaf);plant(x,15.1,.8)}
-for(const x of [-27,27])for(const z of [-14,-7,0,7,14,21])tree(x,z,1.2);
-for(const x of [-21,-15,-9,9,15,21])tree(x,-17,1.1);
-// garden planters at corners and inner paths
-for(const side of [-1,1])for(const z of [-8,0,8])plant(side*22.1,z,.9);
-// Camera and UI
-document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(startPos);controls.target.set(0,0,1);controls.update()});
-const statusBox=document.querySelector('#status'),exportBtn=document.querySelector('#export8k');
-function showStatus(message){statusBox.textContent=message;statusBox.style.display='block'}
-exportBtn.addEventListener('click',()=>{
-  const W=7680,H=4320;
-  const maxTex=renderer.capabilities.maxTextureSize;
-  if(maxTex<W||maxTex<H){showStatus('Perangkat ini tidak mendukung render 8K penuh. Buka website dari perangkat dengan GPU yang mendukung tekstur 8192 px atau lebih.');return}
-  exportBtn.disabled=true;showStatus('Sedang merender gambar 8K (7680 × 4320)… jangan tutup halaman.');
+renderer.setPixelRatio(Math.min(devicePixelRatio*1.5,3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(initial.t);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=72;controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xeaf2ff,0x77716b,2.15));
+const sun=new THREE.DirectionalLight(0xfff5e8,3.2);sun.position.set(-16,30,18);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
+const mats={floor:new THREE.MeshStandardMaterial({color:0xd8d5cf,roughness:.78}),wall:new THREE.MeshStandardMaterial({color:0xe7e5e0,roughness:.8}),dark:new THREE.MeshStandardMaterial({color:0x252d35,roughness:.45}),metal:new THREE.MeshStandardMaterial({color:0x53616b,metalness:.7,roughness:.3}),glass:new THREE.MeshPhysicalMaterial({color:0xb9dce8,transparent:true,opacity:.22,roughness:.12,metalness:.15,side:THREE.DoubleSide}),wood:new THREE.MeshStandardMaterial({color:0x9a704b,roughness:.55}),wood2:new THREE.MeshStandardMaterial({color:0x684b35,roughness:.58}),black:new THREE.MeshStandardMaterial({color:0x202329,roughness:.5}),screen:new THREE.MeshStandardMaterial({color:0x101d32,emissive:0x142c55,emissiveIntensity:.8}),white:new THREE.MeshStandardMaterial({color:0xf3f1ec,roughness:.35}),blue:new THREE.MeshStandardMaterial({color:0x159be9,emissive:0x087fdc,emissiveIntensity:2}),green:new THREE.MeshStandardMaterial({color:0x477c39,roughness:.9})};
+function box(parent,x,y,z,w,h,d,mat,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cyl(parent,x,y,z,r,h,mat,seg=16){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),mat);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function group(parent,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g}
+function plant(parent,x,z,s=1){const p=group(parent,x,0,z);cyl(p,0,.28*s,0,.25*s,.55*s,mats.white);for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=box(p,Math.cos(a)*.23*s,.9*s,Math.sin(a)*.23*s,.12*s,.75*s,.12*s,mats.green);leaf.rotation.z=Math.cos(a)*-.45;leaf.rotation.x=Math.sin(a)*.45}cyl(p,0,.64*s,0,.045*s,.7*s,mats.wood2);return p}
+function chair(parent,x,z,rot=0){const c=group(parent,x,0,z);c.rotation.y=rot;box(c,0,.52,0,.66,.13,.62,mats.black);box(c,0,.91,-.24,.66,.72,.12,mats.black);for(const dx of [-.24,.24])for(const dz of [-.22,.22])box(c,dx,.24,dz,.055,.48,.055,mats.metal);return c}
+function desk(parent,x,z,w=1.65,d=.8){const g=group(parent,x,0,z);box(g,0,.82,0,w,.13,d,mats.wood);for(const dx of [-w*.42,w*.42])for(const dz of [-d*.38,d*.38])box(g,dx,.4,dz,.07,.8,.07,mats.metal);box(g,0,1.18,-d*.24,.56,.34,.06,mats.black);box(g,0,1.19,-d*.2,.49,.27,.025,mats.screen,false);box(g,0,1.01,-d*.2,.08,.12,.08,mats.metal);box(g,0,.91,d*.22,.35,.025,.22,mats.black);chair(g,0,d*.72,Math.PI);return g}
+function meetingTable(parent,x,z,w=4.4,d=1.5,count=6){const g=group(parent,x,0,z);box(g,0,.88,0,w,.16,d,mats.wood);for(const dx of [-w*.38,w*.38])for(const dz of [-d*.3,d*.3])box(g,dx,.43,dz,.1,.86,.1,mats.metal);for(let i=0;i<count;i++){const xx=-w*.39+i*(w*.78/(count-1));chair(g,xx,d*.82,Math.PI);if(i%2===0)chair(g,xx,-d*.82,0)}return g}
+function sofa(parent,x,z,w=3){const g=group(parent,x,0,z);box(g,0,.48,0,w,.48,1.05,mats.dark);box(g,0,.93,-.43,w,.72,.2,mats.dark);for(const s of [-1,1])box(g,s*(w/2-.13),.73,0,.24,.7,1.0,mats.dark);return g}
+function partition(x,z,w,d,h=2.4,glass=false){box(scene,x,h/2,z,w,h,d,glass?mats.glass:mats.wall);if(glass){box(scene,x,h,z,w,.08,d,mats.metal);}}
+function wallLine(x,z,w,d,h=2.8,glass=false){partition(x,z,w,d,h,glass)}
+// Ground and tiled plaza
+box(scene,0,-.42,0,200,.5,200,new THREE.MeshStandardMaterial({color:0x77777b,roughness:1}));
+const floor=box(scene,0,-.08,0,30,.22,20,mats.floor);floor.receiveShadow=true;
+const tileMat=new THREE.MeshStandardMaterial({color:0xbcb9b3,roughness:.9});
+for(let x=-14;x<=14;x+=2)box(scene,x,.037,0,.012,.008,19,tileMat,false);
+for(let z=-9;z<=9;z+=2)box(scene,0,.038,z,29,.008,.012,tileMat,false);
+// perimeter base and dark exterior facade
+box(scene,0,.12,10,30,.42,.5,mats.dark);box(scene,0,.12,-10,30,.42,.5,mats.dark);box(scene,-15,.12,0,.5,.42,20,mats.dark);box(scene,15,.12,0,.5,.42,20,mats.dark);
+// outer walls: front facade segmented around central entrance
+wallLine(-10,.0,.22,19,2.9);wallLine(10,.0,.22,19,2.9);wallLine(0,-9.8,10,.22,2.9);wallLine(-12.5,0,5,.22,2.9);wallLine(12.5,0,5,.22,2.9);
+// Exterior glazing and framing
+for(const z of [-7.8,-5.6,5.8,7.8]){box(scene,-14.85,1.45,z,.12,2.45,2.0,mats.glass);box(scene,14.85,1.45,z,.12,2.45,2.0,mats.glass)}
+// Main open central reception and AI wall
+box(scene,0,.08,-3.2,7.4,.12,3.4,mats.white);
+box(scene,0,1.55,-4.7,7.4,2.9,.22,mats.dark);
+for(let x=-3.35;x<=3.35;x+=.35)box(scene,x,1.55,-4.56,.035,2.6,.08,mats.metal,false);
+box(scene,-2.8,1.55,-4.42,.055,2.35,.06,mats.blue,false);box(scene,2.8,1.55,-4.42,.055,2.35,.06,mats.blue,false);
+const aiText=document.createElement('canvas');aiText.width=512;aiText.height=256;const ctx=aiText.getContext('2d');ctx.fillStyle='#f8fbff';ctx.font='bold 150px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('AI',256,128);const tex=new THREE.CanvasTexture(aiText);const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.35),new THREE.MeshBasicMaterial({map:tex,transparent:true}));sign.position.set(0,1.55,-4.28);scene.add(sign);
+// reception counter
+box(scene,0,.62,-2.75,5.4,1.15,1.05,mats.white);box(scene,0,.12,-2.18,5.4,.16,.18,mats.blue,false);box(scene,0,1.22,-3.1,5.2,.12,.18,mats.white);
+// entry door and steps at front
+box(scene,0,1.45,9.87,5.8,2.8,.18,mats.glass);box(scene,-.1,1.4,9.72,.08,2.45,.12,mats.metal);box(scene,.1,1.4,9.72,.08,2.45,.12,mats.metal);
+box(scene,0,-.08,11.1,9,.35,2.3,mats.dark);box(scene,0,-.3,12.1,10,.28,1.0,mats.metal);box(scene,0,-.52,12.85,11,.28,.65,mats.dark);
+// Interior room partitions: rear offices, central boardroom and wings
+wallLine(-5.3, -7.1, .18,5.6,2.7);wallLine(5.3,-7.1,.18,5.6,2.7);
+wallLine(-10,-4.4,9.8,.16,2.6,true);wallLine(10,-4.4,9.8,.16,2.6,true);
+wallLine(-5.3,-9.8, .18,.3,2.6);wallLine(5.3,-9.8,.18,.3,2.6);
+wallLine(-5.3,-4.5,.18,4.8,2.6,true);wallLine(5.3,-4.5,.18,4.8,2.6,true);
+// Rear conference room
+meetingTable(scene,0,-7.3,5.6,1.35,8);box(scene,0,2.55,-9.65,3.3,1.35,.1,mats.screen);box(scene,0,2.55,-9.56,3.1,1.15,.04,mats.blue,false);
+for(const x of [-4.2,4.2])plant(scene,x,-8.9,.85);
+// Rear private desks
+desk(scene,-8,-7.2,1.6,.85);desk(scene,8,-7.2,1.6,.85);box(scene,-9.2,1.25,-8.7,.9,2.3,.65,mats.wood2);box(scene,9.2,1.25,-8.7,.9,2.3,.65,mats.wood2);plant(scene,-9.1,-5.6,.7);plant(scene,9.1,-5.6,.7);
+// Main left and right workstation banks, exact rows like reference
+for(const side of [-1,1]){for(let row=0;row<3;row++){for(let col=0;col<3;col++){const x=side*(7.1+col*.9),z=-1.7+row*1.55;desk(scene,x,z,.78,.72);}}}
+// Front-left and front-right meeting rooms with glass walls
+wallLine(-6.8,4.9,6.4,.14,2.45,true);wallLine(6.8,4.9,6.4,.14,2.45,true);
+wallLine(-3.6,6.6,.14,3.4,2.45,true);wallLine(3.6,6.6,.14,3.4,2.45,true);
+meetingTable(scene,-7.2,6.3,3.2,1.25,4);meetingTable(scene,7.2,6.3,3.2,1.25,4);
+// Lounge / sofa zones
+sofa(scene,-6.7,1.7,2.7);cyl(scene,-6.7,.48,3.35,.72,.16,mats.wood);for(let i=0;i<3;i++)chair(scene,-8.1+i*1.35,3.3,Math.PI);
+sofa(scene,6.7,1.7,2.7);cyl(scene,6.7,.48,3.35,.72,.16,mats.wood);plant(scene,8.8,2.8,.8);
+// lower side work/meeting rooms
+for(const side of [-1,1]){const x=side*7.6;desk(scene,x,8.1,1.6,.85);desk(scene,x+side*1.4,8.1,1.6,.85);}
+// plants and water dispensers
+for(const [x,z] of [[-9,-3.4],[9,-3.4],[-4.6,-2.7],[4.6,-2.7],[-9.2,3.8],[9.2,3.8],[-11,8.8],[11,8.8],[-5,9],[5,9]])plant(scene,x,z,.8);
+for(const x of [-13.7,13.7]){box(scene,x,.75,0,.5,1.5,.5,mats.white);cyl(scene,x,1.58,0,.2,.15,mats.blue);}
+// exterior facade dark frames, blue accents
+for(const x of [-14.2,-13.7,13.7,14.2])box(scene,x,1.45,9.9,.12,2.6,.15,mats.blue,false);
+box(scene,-10,2.75,9.88,9.8,.18,.35,mats.dark);box(scene,10,2.75,9.88,9.8,.18,.35,mats.dark);
+// Front sign
+const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const sc=signCanvas.getContext('2d');sc.fillStyle='#f5f8ff';sc.textAlign='center';sc.font='bold 115px Arial';sc.fillText('AI',512,112);sc.font='bold 48px Arial';sc.fillText('TECHNOLOGY',512,190);const signTex=new THREE.CanvasTexture(signCanvas);const frontSign=new THREE.Mesh(new THREE.PlaneGeometry(4.3,1.1),new THREE.MeshBasicMaterial({map:signTex,transparent:true}));frontSign.position.set(0,2.25,10.02);scene.add(frontSign);
+// Exterior landscaping
+for(const x of [-13,-10,-7,-4,4,7,10,13]){plant(scene,x,11.3,.65)}
+// subtle ceiling-free cutaway: top-down view stays unobstructed
+camera.lookAt(0,0,0);controls.update();
+let high=false;document.querySelector('#quality').addEventListener('click',()=>{high=!high;renderer.setPixelRatio(high?Math.min(devicePixelRatio*1.5,3):Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.querySelector('#quality').textContent=high?'Kualitas normal':'Kualitas tinggi'});
+document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(initial.p);controls.target.set(0,0,0);controls.update()});
+document.querySelector('#export8k').addEventListener('click',()=>{
+  const W=7680,H=4320,btn=document.querySelector('#export8k');
+  if(renderer.capabilities.maxTextureSize<W||renderer.capabilities.maxTextureSize<H){alert('GPU perangkat ini tidak mendukung render 8K penuh.');return}
+  btn.disabled=true;btn.textContent='Merender 8K…';
   setTimeout(()=>{
-    let target=null, pixels=null, canvas=null, ctx=null;
+    let target,pixels;
     const oldAspect=camera.aspect;
     try{
       camera.aspect=16/9;camera.updateProjectionMatrix();
-      target=new THREE.WebGLRenderTarget(W,H,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false});
+      target=new THREE.WebGLRenderTarget(W,H,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});
       target.texture.colorSpace=THREE.SRGBColorSpace;
-      renderer.setRenderTarget(target);renderer.clear(true,true,true);renderer.render(scene,camera);
-      pixels=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(target,0,0,W,H,pixels);
-      renderer.setRenderTarget(null);
-      canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d',{alpha:false});
-      const imageData=ctx.createImageData(W,H),rowBytes=W*4;
-      for(let y=0;y<H;y++)imageData.data.set(pixels.subarray((H-1-y)*rowBytes,(H-y)*rowBytes),y*rowBytes);
-      ctx.putImageData(imageData,0,0);
-      canvas.toBlob(blob=>{
-        if(!blob){showStatus('Ekspor gagal. Memori perangkat tidak cukup untuk menyimpan hasil 8K.');exportBtn.disabled=false;return}
-        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kantor-3D-render-8K.png';a.click();
-        setTimeout(()=>URL.revokeObjectURL(url),15000);showStatus('Selesai: gambar PNG 8K 7680 × 4320 berhasil dibuat.');exportBtn.disabled=false;
-      },'image/png');
-    }catch(err){renderer.setRenderTarget(null);showStatus('Render 8K tidak dapat diselesaikan pada perangkat ini: '+(err?.message||'memori GPU terbatas'));exportBtn.disabled=false}
-    finally{if(target)target.dispose();if(pixels)pixels=null;camera.aspect=oldAspect;camera.updateProjectionMatrix()}
-  },80);
+      renderer.setRenderTarget(target);renderer.render(scene,camera);
+      pixels=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(target,0,0,W,H,pixels);renderer.setRenderTarget(null);
+      const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d',{alpha:false}),data=ctx.createImageData(W,H),stride=W*4;
+      for(let y=0;y<H;y++)data.data.set(pixels.subarray((H-1-y)*stride,(H-y)*stride),y*stride);
+      ctx.putImageData(data,0,0);c.toBlob(blob=>{if(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kantor-pertama-8K.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),12000)}btn.disabled=false;btn.textContent='Ekspor gambar 8K'},'image/png');
+    }catch(e){renderer.setRenderTarget(null);alert('Render 8K gagal pada perangkat ini: '+e.message);btn.disabled=false;btn.textContent='Ekspor gambar 8K'}
+    finally{target?.dispose();camera.aspect=oldAspect;camera.updateProjectionMatrix()}
+  },60);
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 loading.style.display='none';
