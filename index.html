@@ -11,7 +11,7 @@
 <body>
 <div id="view"></div>
 <div class="hud"><b>AI TECHNOLOGY</b><span>3D OFFICE • INTERACTIVE VIEW</span></div>
-<div class="tools"><button id="home">Tampilan awal</button><button id="quality">Kualitas tinggi</button></div>
+<div class="tools"><button id="home">Tampilan awal</button></div>
 <div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
 <div class="loading" id="loading">Menyiapkan kantor 3D…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -24,7 +24,7 @@ const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,180);
 const initial={p:new THREE.Vector3(27,29,34),t:new THREE.Vector3(0,0,0)};
 camera.position.copy(initial.p);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio*1.5,3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.copy(initial.t);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=72;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xeaf2ff,0x77716b,2.15));
 const sun=new THREE.DirectionalLight(0xfff5e8,3.2);sun.position.set(-16,30,18);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-28;scene.add(sun);
@@ -95,7 +95,7 @@ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanv
 for(const x of [-13,-10,-7,-4,4,7,10,13]){plant(scene,x,11.3,.65)}
 // subtle ceiling-free cutaway: top-down view stays unobstructed
 camera.lookAt(0,0,0);controls.update();
-let high=false;document.querySelector('#quality').addEventListener('click',()=>{high=!high;renderer.setPixelRatio(high?Math.min(devicePixelRatio*1.5,3):Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.querySelector('#quality').textContent=high?'Kualitas normal':'Kualitas tinggi'});
+
 document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(initial.p);controls.target.set(0,0,0);controls.update()});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 loading.style.display='none';
