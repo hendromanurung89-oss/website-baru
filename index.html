@@ -95,7 +95,7 @@ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanv
 for(const x of [-13,-10,-7,-4,4,7,10,13]){plant(scene,x,11.3,.65)}
 // subtle ceiling-free cutaway: top-down view stays unobstructed
 camera.lookAt(0,0,0);controls.update();
-let high=false;document.querySelector('#quality').addEventListener('click',()=>{high=!high;renderer.setPixelRatio(high?Math.min(devicePixelRatio*1.5,3):Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.querySelector('#quality').textContent=high?'Kualitas normal':'Kualitas tinggi'});
+
 document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(initial.p);controls.target.set(0,0,0);controls.update()});
 document.querySelector('#export8k').addEventListener('click',()=>{
   const W=7680,H=4320,btn=document.querySelector('#export8k');
