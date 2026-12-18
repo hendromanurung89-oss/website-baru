@@ -5,14 +5,14 @@
 <meta name="theme-color" content="#111a20"><meta name="description" content="Kantor AI Technology 3D berdasarkan referensi arsitektur.">
 <title>AI Technology — Kantor 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182027;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.brand{position:fixed;z-index:2;top:14px;left:14px;padding:11px 14px;border:1px solid #ffffff30;border-radius:14px;background:#111a20d9;backdrop-filter:blur(12px);pointer-events:none}.brand b{display:block;font-size:12px;letter-spacing:.16em}.brand span{display:block;margin-top:3px;color:#c1cbd1;font-size:10px;letter-spacing:.08em}.actions{position:fixed;z-index:3;right:14px;top:14px;display:flex;gap:8px}.actions button{border:1px solid #ffffff40;background:#111a20e8;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:600}.hint{position:fixed;z-index:2;bottom:13px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;border:1px solid #ffffff30;background:#111a20d9;color:#e4e9eb;font-size:11px;white-space:nowrap;pointer-events:none}.loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#182027;color:#f4f5f5;font-size:14px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182027;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.brand{position:fixed;z-index:2;top:14px;left:14px;padding:11px 14px;border:1px solid #ffffff30;border-radius:14px;background:#111a20d9;backdrop-filter:blur(12px);pointer-events:none}.brand b{display:block;font-size:12px;letter-spacing:.16em}.brand span{display:block;margin-top:3px;color:#c1cbd1;font-size:10px;letter-spacing:.08em}.actions{position:fixed;z-index:3;right:14px;top:14px;display:flex;gap:8px}.actions button{border:1px solid #ffffff40;background:#111a20e8;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:600}.actions button:disabled{opacity:.55}.status{position:fixed;z-index:5;left:50%;top:68px;transform:translateX(-50%);padding:9px 14px;border-radius:12px;background:#111a20ed;border:1px solid #ffffff35;color:#fff;font-size:12px;display:none;max-width:90vw;text-align:center}.hint{position:fixed;z-index:2;bottom:13px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;border:1px solid #ffffff30;background:#111a20d9;color:#e4e9eb;font-size:11px;white-space:nowrap;pointer-events:none}.loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#182027;color:#f4f5f5;font-size:14px}
 </style>
 </head>
 <body>
 <div id="scene"></div>
 <div class="brand"><b>AI TECHNOLOGY</b><span>3D ARCHITECTURAL MODEL</span></div>
-<div class="actions"><button id="home">Tampilan awal</button></div>
-<div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
+<div class="actions"><button id="home">Tampilan awal</button><button id="export8k">Ekspor gambar 8K</button></div>
+<div class="status" id="status"></div><div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
 <div class="loading" id="loading">Memuat model kantor 3D…</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -23,10 +23,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x737b7c);scene.f
 const camera=new THREE.PerspectiveCamera(33,innerWidth/innerHeight,.1,240);
 const startPos=new THREE.Vector3(39,43,52);camera.position.copy(startPos);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio*1.5,2.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio*2,3));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.setClearColor(0x737b7c,1);host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,1);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=20;controls.maxDistance=105;controls.maxPolarAngle=Math.PI*.485;
 scene.add(new THREE.HemisphereLight(0xe8f1ff,0x68635a,2.05));
-const sun=new THREE.DirectionalLight(0xfff1d9,3.5);sun.position.set(-28,42,26);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00018;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff1d9,3.5);sun.position.set(-28,42,26);sun.castShadow=true;sun.shadow.mapSize.set(8192,8192);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00012;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(color,roughness=.65,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
 const M={asphalt:mat(0x62696b,.96),paving:mat(0xaaa9a2,.9),tile:mat(0xd7d4cc,.75),tile2:mat(0xbcbab3,.8),wall:mat(0xe3e0d7,.8),wallDark:mat(0x303a3f,.55),frame:mat(0x202b31,.38,.72),steel:mat(0x64747a,.35,.7),glass:mat(0xa8d5e3,.18,.22,{transparent:true,opacity:.31,side:THREE.DoubleSide}),wood:mat(0x956c45,.52),woodLight:mat(0xb48a5c,.5),black:mat(0x22282b,.55),chair:mat(0x303638,.62),white:mat(0xf2f0e9,.38),blue:mat(0x1b9eea,.24,.35,{emissive:0x0875bd,emissiveIntensity:1.5}),gold:mat(0xd5ae5b,.25,.72,{emissive:0x8e6421,emissiveIntensity:.45}),leaf:mat(0x315c31,.85),leaf2:mat(0x557b3b,.82),water:mat(0x43b7d4,.15,.3,{transparent:true,opacity:.85}),screen:mat(0x142b42,.22,.2,{emissive:0x12365b,emissiveIntensity:.9})};
 function box(p,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o}
@@ -174,6 +174,36 @@ for(const x of [-21,-15,-9,9,15,21])tree(x,-17,1.1);
 for(const side of [-1,1])for(const z of [-8,0,8])plant(side*22.1,z,.9);
 // Camera and UI
 document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(startPos);controls.target.set(0,0,1);controls.update()});
+const statusBox=document.querySelector('#status'),exportBtn=document.querySelector('#export8k');
+function showStatus(message){statusBox.textContent=message;statusBox.style.display='block'}
+exportBtn.addEventListener('click',()=>{
+  const W=7680,H=4320;
+  const maxTex=renderer.capabilities.maxTextureSize;
+  if(maxTex<W||maxTex<H){showStatus('Perangkat ini tidak mendukung render 8K penuh. Buka website dari perangkat dengan GPU yang mendukung tekstur 8192 px atau lebih.');return}
+  exportBtn.disabled=true;showStatus('Sedang merender gambar 8K (7680 × 4320)… jangan tutup halaman.');
+  setTimeout(()=>{
+    let target=null, pixels=null, canvas=null, ctx=null;
+    const oldAspect=camera.aspect;
+    try{
+      camera.aspect=16/9;camera.updateProjectionMatrix();
+      target=new THREE.WebGLRenderTarget(W,H,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false});
+      target.texture.colorSpace=THREE.SRGBColorSpace;
+      renderer.setRenderTarget(target);renderer.clear(true,true,true);renderer.render(scene,camera);
+      pixels=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(target,0,0,W,H,pixels);
+      renderer.setRenderTarget(null);
+      canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d',{alpha:false});
+      const imageData=ctx.createImageData(W,H),rowBytes=W*4;
+      for(let y=0;y<H;y++)imageData.data.set(pixels.subarray((H-1-y)*rowBytes,(H-y)*rowBytes),y*rowBytes);
+      ctx.putImageData(imageData,0,0);
+      canvas.toBlob(blob=>{
+        if(!blob){showStatus('Ekspor gagal. Memori perangkat tidak cukup untuk menyimpan hasil 8K.');exportBtn.disabled=false;return}
+        const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kantor-3D-render-8K.png';a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),15000);showStatus('Selesai: gambar PNG 8K 7680 × 4320 berhasil dibuat.');exportBtn.disabled=false;
+      },'image/png');
+    }catch(err){renderer.setRenderTarget(null);showStatus('Render 8K tidak dapat diselesaikan pada perangkat ini: '+(err?.message||'memori GPU terbatas'));exportBtn.disabled=false}
+    finally{if(target)target.dispose();if(pixels)pixels=null;camera.aspect=oldAspect;camera.updateProjectionMatrix()}
+  },80);
+});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 loading.style.display='none';
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
