@@ -1,20 +1,115 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Website baru sedang disiapkan.">
-  <title>Website Baru</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f5f7fa;color:#172033}.panel{width:min(100%,640px);padding:clamp(28px,6vw,56px);background:#fff;border:1px solid #e5eaf1;border-radius:24px;box-shadow:0 18px 55px rgba(20,35,60,.08);text-align:center}h1{margin:0 0 12px;font-size:clamp(30px,6vw,46px);letter-spacing:-.04em}p{margin:0;color:#596579;line-height:1.7;font-size:16px}.dot{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#16a36a;box-shadow:0 0 0 5px #e7f7ef;vertical-align:middle}
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111a20"><meta name="description" content="Kantor AI Technology 3D berdasarkan referensi arsitektur.">
+<title>AI Technology — Kantor 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182027;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}.brand{position:fixed;z-index:2;top:14px;left:14px;padding:11px 14px;border:1px solid #ffffff30;border-radius:14px;background:#111a20d9;backdrop-filter:blur(12px);pointer-events:none}.brand b{display:block;font-size:12px;letter-spacing:.16em}.brand span{display:block;margin-top:3px;color:#c1cbd1;font-size:10px;letter-spacing:.08em}.actions{position:fixed;z-index:3;right:14px;top:14px;display:flex;gap:8px}.actions button{border:1px solid #ffffff40;background:#111a20e8;color:#fff;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:600}.hint{position:fixed;z-index:2;bottom:13px;left:50%;transform:translateX(-50%);padding:8px 13px;border-radius:20px;border:1px solid #ffffff30;background:#111a20d9;color:#e4e9eb;font-size:11px;white-space:nowrap;pointer-events:none}.loading{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#182027;color:#f4f5f5;font-size:14px}
+</style>
 </head>
 <body>
-  <main class="panel">
-    <h1>Website Baru</h1>
-    <p><span class="dot" aria-hidden="true"></span>Fondasi website sudah disiapkan.</p>
-    <p style="margin-top:10px">Halaman ini akan dikembangkan sesuai tujuan website yang kamu tentukan.</p>
-  </main>
-</body>
-</html>
+<div id="scene"></div>
+<div class="brand"><b>AI TECHNOLOGY</b><span>3D ARCHITECTURAL MODEL</span></div>
+<div class="actions"><button id="home">Tampilan awal</button></div>
+<div class="hint">Geser untuk memutar • Cubit untuk zoom • Dua jari untuk menggeser</div>
+<div class="loading" id="loading">Memuat model kantor 3D…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#scene'),loading=document.querySelector('#loading');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x737b7c);scene.fog=new THREE.Fog(0x737b7c,70,145);
+const camera=new THREE.PerspectiveCamera(33,innerWidth/innerHeight,.1,240);
+const startPos=new THREE.Vector3(39,43,52);camera.position.copy(startPos);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio*1.5,2.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,1);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=20;controls.maxDistance=105;controls.maxPolarAngle=Math.PI*.485;
+scene.add(new THREE.HemisphereLight(0xe8f1ff,0x68635a,2.05));
+const sun=new THREE.DirectionalLight(0xfff1d9,3.5);sun.position.set(-28,42,26);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;sun.shadow.bias=-.00018;scene.add(sun);
+const mat=(color,roughness=.65,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
+const M={asphalt:mat(0x62696b,.96),paving:mat(0xaaa9a2,.9),tile:mat(0xd7d4cc,.75),tile2:mat(0xbcbab3,.8),wall:mat(0xe3e0d7,.8),wallDark:mat(0x303a3f,.55),frame:mat(0x202b31,.38,.72),steel:mat(0x64747a,.35,.7),glass:mat(0xa8d5e3,.18,.22,{transparent:true,opacity:.31,side:THREE.DoubleSide}),wood:mat(0x956c45,.52),woodLight:mat(0xb48a5c,.5),black:mat(0x22282b,.55),chair:mat(0x303638,.62),white:mat(0xf2f0e9,.38),blue:mat(0x1b9eea,.24,.35,{emissive:0x0875bd,emissiveIntensity:1.5}),gold:mat(0xd5ae5b,.25,.72,{emissive:0x8e6421,emissiveIntensity:.45}),leaf:mat(0x315c31,.85),leaf2:mat(0x557b3b,.82),water:mat(0x43b7d4,.15,.3,{transparent:true,opacity:.85}),screen:mat(0x142b42,.22,.2,{emissive:0x12365b,emissiveIntensity:.9})};
+function box(p,x,y,z,w,h,d,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o}
+function cylinder(p,x,y,z,rt,rb,h,m,n=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
+function line(p,x1,y1,z1,x2,y2,z2,r,m){const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),v=b.clone().sub(a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),8),m);o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());p.add(o);return o}
+function plant(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,.34*s,0,.34*s,.24*s,.62*s,M.white);cylinder(g,0,.68*s,0,.045*s,.055*s,.7*s,M.wood);for(let i=0;i<9;i++){const a=i*Math.PI*2/9,rad=.24*s;const leaf= new THREE.Mesh(new THREE.SphereGeometry(.16*s,10,7),i%2?M.leaf:M.leaf2);leaf.scale.set(.65,2.5,.7);leaf.position.set(Math.cos(a)*rad,1.02*s,Math.sin(a)*rad);leaf.rotation.z=Math.cos(a)*-.45;leaf.rotation.x=Math.sin(a)*.45;g.add(leaf)}sphere(g,0,1.55*s,0,.22*s,M.leaf);return g}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(g,0,1.1*s,0,.18*s,.25*s,2.2*s,mat(0x61442e));for(let i=0;i<5;i++){const a=i*2.4;const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9*s,1),i%2?M.leaf:M.leaf2);crown.position.set(Math.cos(a)*.32*s,(2.35+(i%3)*.38)*s,Math.sin(a)*.32*s);crown.scale.set(1,.9,1);crown.castShadow=true;g.add(crown)}return g}
+function desk(x,z,w=1.5,d=.78){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.82,0,w,.13,d,M.wood);for(const dx of [-w*.42,w*.42])for(const dz of [-d*.38,d*.38])box(g,dx,.41,dz,.065,.8,.065,M.frame);box(g,0,1.13,-d*.25,.54,.36,.07,M.black);box(g,0,1.14,-d*.205,.47,.28,.018,M.screen,false);box(g,0,.98,-d*.2,.08,.13,.08,M.steel);box(g,0,.91,d*.2,.4,.035,.2,M.black);chair(g,0,d*.75,Math.PI);return g}
+function chair(p,x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;p.add(g);box(g,0,.53,0,.58,.14,.56,M.chair);box(g,0,.91,-.22,.58,.72,.12,M.chair);for(const dx of [-.22,.22])for(const dz of [-.2,.2])box(g,dx,.25,dz,.05,.48,.05,M.steel);return g}
+function table(x,z,w,d,count=6){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.88,0,w,.16,d,M.woodLight);for(const dx of [-w*.38,w*.38])for(const dz of [-d*.3,d*.3])box(g,dx,.43,dz,.1,.86,.1,M.frame);for(let i=0;i<count;i++){const xx=-w*.4+i*w*.8/(count-1);chair(g,xx,d*.83,Math.PI);chair(g,xx,-d*.83,0)}return g}
+function sofa(x,z,w=2.7){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);box(g,0,.43,0,w,.48,1.05,M.wallDark);box(g,0,.88,-.43,w,.72,.2,M.wallDark);for(const s of [-1,1])box(g,s*(w/2-.12),.68,0,.24,.7,1.02,M.wallDark)}
+function wall(x,z,w,d,h=2.55,glass=false){box(scene,x,h/2,z,w,h,d,glass?M.glass:M.wall);if(glass){box(scene,x,h,z,w,.07,d,M.frame);if(w>1){for(let xx=x-w/2+.15;xx<x+w/2;xx+=1.5)box(scene,xx,h/2,z,.055,h,.08,M.frame,false)}}}
+function ring(x,z,r,t,y,m){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,96),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
+// Site and approach
+box(scene,0,-.5,0,190,.7,190,M.asphalt);
+box(scene,0,-.12,0,54,.22,36,M.paving);
+for(let x=-26;x<=26;x+=2)box(scene,x,.002,0,.012,.008,35,M.tile2,false);
+for(let z=-17;z<=17;z+=2)box(scene,0,.003,z,53,.008,.012,M.tile2,false);
+// Building base and polished floor
+box(scene,0,.18,-1,49,.48,30,M.wallDark);
+box(scene,0,.47,-1,47.8,.18,29,M.tile);
+for(let x=-23;x<=23;x+=2)box(scene,x,.57,-1,.012,.012,28.8,M.tile2,false);
+for(let z=-15;z<=13;z+=2)box(scene,0,.575,z,47.8,.012,.012,M.tile2,false);
+// Exterior dark plinth, facade frame and roofless cutaway parapet
+box(scene,0,.62,-15.3,49,.45,.55,M.wallDark);box(scene,0,.62,13.3,49,.45,.55,M.wallDark);
+box(scene,-24.2,.62,-1,.55,.45,29,M.wallDark);box(scene,24.2,.62,-1,.55,.45,29,M.wallDark);
+box(scene,0,3.05,-15.2,49,.24,.35,M.frame);box(scene,0,3.05,13.2,49,.24,.35,M.frame);
+box(scene,-24,3.05,-1,.35,.24,29,M.frame);box(scene,24,3.05,-1,.35,.24,29,M.frame);
+// Continuous glass curtain wall facade with dark mullions
+for(const z of [-14.6,12.6]){for(let x=-22.5;x<=22.5;x+=2.4){box(scene,x,1.85,z,.07,2.45,.12,M.frame,false);box(scene,x,1.8,z,.04,2.05,.08,M.blue,false)}box(scene,0,2.95,z,48,.16,.3,M.frame)}
+for(const x of [-23.4,23.4]){for(let z=-13.5;z<=11.5;z+=2.4)box(scene,x,1.85,z,.12,2.45,.07,M.frame,false)}
+// Room zoning: open work areas on both wings and enclosed meeting rooms
+wall(-16,-7.6,.18,14.2,2.55,true);wall(16,-7.6,.18,14.2,2.55,true);
+wall(-16,1.2,14.8,.16,2.45,true);wall(16,1.2,14.8,.16,2.45,true);
+wall(-8,-12.1,.16,5.6,2.45,true);wall(8,-12.1,.16,5.6,2.45,true);
+wall(-8,-2.5,.16,5.2,2.45,true);wall(8,-2.5,.16,5.2,2.45,true);
+// rear executive rooms and conference hall
+wall(-12,-10.5,7.8,.14,2.5,true);wall(12,-10.5,7.8,.14,2.5,true);
+table(0,-11.8,6.5,2.05,8);
+box(scene,0,2.25,-14.2,4.8,1.45,.12,M.screen);box(scene,0,2.25,-14.1,4.5,1.18,.025,M.blue,false);
+for(const x of [-19,19]){desk(x,-11.9,1.7,.85);desk(x+ (x<0?2:-2),-11.9,1.7,.85);plant(x,-9.2,.75)}
+// Workstations, desk clusters in left and right wings
+for(const side of [-1,1]){
+ for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=side*(9.1+col*2.0),z=-5.6+row*2.15;desk(x,z,1.35,.76)}
+ for(let row=0;row<2;row++)for(let col=0;col<3;col++){const x=side*(9.2+col*2.15),z=4.2+row*2.0;desk(x,z,1.45,.78)}
+}
+// Front corner collaboration rooms and small tables
+for(const side of [-1,1]){const x=side*18.8;table(x,8.3,4.6,1.7,5);table(x,3.8,3.4,1.3,4);sofa(side*18.3,-1.5,2.6)}
+// central open atrium, circular island, water garden and glowing ring
+cylinder(scene,0,.68,0,5.25,5.25,.22,M.tile2,64);
+cylinder(scene,0,.82,0,3.65,3.65,.12,M.wallDark,64);
+cylinder(scene,0,.91,0,2.85,2.85,.1,M.tile,64);
+cylinder(scene,0,1.03,0,1.85,1.85,.22,M.leaf,48);
+for(let i=0;i<12;i++){const a=i*Math.PI/6;plant(Math.cos(a)*2.25,Math.sin(a)*2.25,.48)}
+ring(0,0,2.55,.09,2.05,M.gold);ring(0,0,2.1,.045,2.28,M.gold);ring(0,0,1.65,.035,2.48,M.gold);
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*6.2,z=Math.sin(a)*6.2;sofa(x,z,1.7)}
+// reception / entrance axis
+box(scene,0,.8,10.8,8.2,.18,1.4,M.white);box(scene,0,1.25,10.35,7.8,.75,.65,M.wallDark);box(scene,0,1.68,10.35,7.3,.1,.6,M.white);
+box(scene,0,2.15,12.95,8,.16,.32,M.frame);
+for(const x of [-3.8,3.8])box(scene,x,1.8,13.02,.14,2.5,.18,M.blue,false);
+box(scene,0,1.75,13.15,4.6,2.5,.12,M.glass);
+for(const x of [-.12,.12])box(scene,x,1.7,13.06,.07,2.15,.08,M.steel);
+// Front exterior steps
+for(let i=0;i<4;i++)box(scene,0,.12-i*.19,14.4+i*.78,12+i*.8,.28,.82,M.wallDark);
+box(scene,0,-.55,17.8,16,.3,.8,M.paving);
+// Rectangular reflecting pool with fountains
+box(scene,0,-.02,21.4,19,.38,4.8,M.wallDark);box(scene,0,.19,21.4,18.2,.12,4.1,M.water);
+for(let x=-7;x<=7;x+=2){cylinder(scene,x,.8,21.4,.1,.13,1.15,M.steel,12);const jet=new THREE.Mesh(new THREE.ConeGeometry(.11,1.1,12),new THREE.MeshBasicMaterial({color:0xb9f5ff,transparent:true,opacity:.8}));jet.position.set(x,1.45,21.4);scene.add(jet);sphere(scene,x,2.02,21.4,.13,M.water)}
+// Parking bays and cars, both sides of fountain/entrance
+for(const side of [-1,1]){for(let i=0;i<4;i++){const x=side*(13.5+i*2.35);box(scene,x,.02,20.8,2.05,.025,5.3,M.tile2,false);box(scene,x-1.03,.04,20.8,.035,.04,5.5,M.white,false);box(scene,x+1.03,.04,20.8,.035,.04,5.5,M.white,false);
+ const car=new THREE.Group();car.position.set(x,.1,20.6+(i%2)*.35);scene.add(car);const body=mat([0x172127,0xe6e8e8,0x333e47,0x9ca6aa][i],.32,.35);box(car,0,.48,0,1.75,.55,3.5,body);box(car,0,.91,-.15,1.48,.52,1.85,M.glass);for(const wx of [-.92,.92])for(const wz of [-1.1,1.1]){cylinder(car,wx,.28,wz,.28,.28,.16,M.black,16);}}
+}
+// Landscaping beds and palm-like trees along front and rear
+for(const x of [-22,-18,-14,-10,-6,6,10,14,18,22]){box(scene,x,.18,15.1,2.6,.36,1.15,M.leaf);plant(x,15.1,.8)}
+for(const x of [-27,27])for(const z of [-14,-7,0,7,14,21])tree(x,z,1.2);
+for(const x of [-21,-15,-9,9,15,21])tree(x,-17,1.1);
+// garden planters at corners and inner paths
+for(const side of [-1,1])for(const z of [-8,0,8])plant(side*22.1,z,.9);
+// Camera and UI
+document.querySelector('#home').addEventListener('click',()=>{camera.position.copy(startPos);controls.target.set(0,0,1);controls.update()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+loading.style.display='none';
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
